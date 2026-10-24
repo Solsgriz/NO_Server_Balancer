@@ -3,6 +3,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using NO_SB.Economy;
 using NO_SB.MissionRestrictions;
 using NO_SB.Production;
 
@@ -19,6 +20,7 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigFile WeaponRestrictionsConfig { get; private set; } = null!;
     internal static ConfigFile AircraftRestrictionsConfig { get; private set; } = null!;
     internal static ConfigEntry<bool> MarkServerAsAlwaysPvE { get; private set; } = null!;
+    internal static ConfigEntry<bool> RegenerateEconomyJson { get; private set; } = null!;
     
     private Harmony? Harmony { get; set; }
     
@@ -33,11 +35,15 @@ public class Plugin : BaseUnityPlugin
             new ConfigFile(Path.Combine(Paths.ConfigPath, $"{MyPluginInfo.PLUGIN_GUID}.AircraftRestrictions.cfg"),
                 true, Info.Metadata);
         
+        RegenerateEconomyJson = Config.Bind("Economy", "Regenerate economy config .json on next startup", false);
+        
         MarkServerAsAlwaysPvE = Config.Bind("General", "Globally set server to advertise itself as PvE only",
-            false);
+            true);
         
         EnemyAircraftProduction.Initialise(Config);
         StartCoroutine(EnemyAircraftProduction.Monitor());
+        
+        EconomyConfig.Initialise(RegenerateEconomyJson);
         
         /*
         AircraftPricesConfig =
@@ -64,6 +70,7 @@ public class Plugin : BaseUnityPlugin
     {
         Harmony?.UnpatchSelf();
         EnemyAircraftProduction.Clear();
+        EconomyOverrides.Clear();
         // LimitDeployment.ClearAllCounts("Plugin unloaded");
     }
     

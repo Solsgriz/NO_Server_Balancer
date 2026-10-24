@@ -10,7 +10,7 @@
         <PackageId>Apul.NO_Server_Balancer</PackageId>
         <Title>NO_Server_Balancer</Title>
         <Description>A mod to rebalance things on server's side.</Description>
-        <Version>0.34.2.4</Version>
+        <Version>0.34.2.5</Version>
         <Authors>Appulcake</Authors>
         <PackageTags>nuclear;option;bepinex</PackageTags>
 
@@ -61,9 +61,6 @@
         </CreateItem>
 
         <!-- Copy the build output -->
-        <Message Text="Copying build output assemblies from $(OutDir)*.dll to $(ModDestination)\$(AssemblyName)" Importance="high"/>
-        <Copy SourceFiles="@(DllFiles)" DestinationFolder="$(ModDestination)\$(AssemblyName)"/>
-
         <Message Text="Copying build output assemblies from $(OutDir)*.dll to Y:\NOServers\ApulTest1\BepInEx\plugins\$(AssemblyName)" Importance="high"/>
         <Copy SourceFiles="@(DllFiles)" DestinationFolder="Y:\NOServer\servers\ApulTest1\BepInEx\plugins\$(AssemblyName)"/>
     </Target>

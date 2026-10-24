@@ -49,8 +49,7 @@ internal static class PlayerFactionConfig
             if (loaded.SchemaVersion != SupportedSchemaVersion)
             {
                 Plugin.Logger.LogError($"Unsupported player faction config schema version " +
-                                       $"{loaded.SchemaVersion} " +
-                                       $"(expected {SupportedSchemaVersion}).");
+                                       $"{loaded.SchemaVersion} (expected {SupportedSchemaVersion}).");
                 return false;
             }
             
