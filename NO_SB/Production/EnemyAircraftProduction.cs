@@ -420,13 +420,13 @@ internal static class EnemyAircraftProductionPatches
     [HarmonyPrefix]
     private static void MissionStarting() => EnemyAircraftProduction.Clear();
     
-    [HarmonyPatch(typeof(Factory), nameof(Factory.SetFactory), typeof(string), typeof(float))]
+    [HarmonyPatch(typeof(Factory), nameof(Factory.SetFactory), typeof(SavedBuilding.FactoryOptions))]
     [HarmonyPostfix]
     // ReSharper disable once InconsistentNaming
-    private static void FactoryConfigured(Factory __instance, string productionType) =>
-        EnemyAircraftProduction.OnFactoryConfigured(__instance, productionType);
+    private static void FactoryConfigured(Factory __instance, SavedBuilding.FactoryOptions factoryOptions) =>
+        EnemyAircraftProduction.OnFactoryConfigured(__instance, factoryOptions.productionType);
     
-    [HarmonyPatch(typeof(Factory), nameof(Factory.ProductionUnit))]
+    [HarmonyPatch(typeof(Factory), nameof(Factory.Produce))]
     [HarmonyPostfix]
     // ReSharper disable once InconsistentNaming
     private static void FactoryProduced(Factory __instance) => EnemyAircraftProduction.OnProducedUnit(__instance);
