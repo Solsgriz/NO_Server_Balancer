@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <Game_Path>Y:\Games\steamapps\common\Nuclear Option\NuclearOption_Data\Managed</Game_Path>
+        <Game_Path>/Users/critzlez/Library/Application Support/Steam/steamapps/common/NuclearOptionServer/NuclearOptionServer_Data/Managed</Game_Path>
         <ModDestination>$(Game_Path)\..\..\BepInEx\plugins</ModDestination>
 
         <TargetFramework>net48</TargetFramework>

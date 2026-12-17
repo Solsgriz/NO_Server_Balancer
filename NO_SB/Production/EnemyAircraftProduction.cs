@@ -426,7 +426,7 @@ internal static class EnemyAircraftProductionPatches
     private static void FactoryConfigured(Factory __instance, string productionType) =>
         EnemyAircraftProduction.OnFactoryConfigured(__instance, productionType);
     
-    [HarmonyPatch(typeof(Factory), nameof(Factory.ProduceUnit))]
+    [HarmonyPatch(typeof(Factory), nameof(Factory.ProductionUnit))]
     [HarmonyPostfix]
     // ReSharper disable once InconsistentNaming
     private static void FactoryProduced(Factory __instance) => EnemyAircraftProduction.OnProducedUnit(__instance);
