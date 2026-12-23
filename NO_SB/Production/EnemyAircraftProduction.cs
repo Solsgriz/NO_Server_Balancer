@@ -211,7 +211,7 @@ internal static class EnemyAircraftProduction
     }
     
     private static bool IsServerActive() =>
-        NetworkManagerNuclearOption.i != null && NetworkManagerNuclearOption.i.Server.Active;
+        NetworkManagerNuclearOption.IsLoaded && NetworkManagerNuclearOption.i.Server.Active;
     
     internal static IEnumerator Monitor()
     {

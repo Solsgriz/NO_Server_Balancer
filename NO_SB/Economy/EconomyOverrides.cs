@@ -161,7 +161,7 @@ internal static class EconomyHarmonyPatches
             return;
         
         if (!GameManager.IsHeadless &&
-            (NetworkManagerNuclearOption.i == null || !NetworkManagerNuclearOption.i.Server.Active))
+            (!NetworkManagerNuclearOption.IsLoaded || !NetworkManagerNuclearOption.i.Server.Active))
             return;
         
         EconomyOverrides.Apply(mission);
