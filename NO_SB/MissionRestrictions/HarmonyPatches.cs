@@ -30,6 +30,7 @@ internal static class HarmonyPatches
         
         var weaponsAddedByPlugin = 0;
         var aircraftAddedByPlugin = 0;
+        var linkedAircraftAdded = 0;
         
         foreach (var weaponName in WeaponRestrictions.GetRestrictedWeaponNames(_missionIdentifier, factionName))
             if (weaponRestrictions.Add(weaponName))
@@ -39,13 +40,20 @@ internal static class HarmonyPatches
             if (aircraftRestrictions.Add(aircraftId))
                 aircraftAddedByPlugin++;
         
+        if (mission.TryGetFaction(factionName, out var missionFaction))
+            foreach (var aircraftId in AircraftRestrictions.GetAircraftLinkedToMissionRestrictions(
+                         missionFaction.restrictions?.aircraft))
+                if (aircraftRestrictions.Add(aircraftId))
+                    linkedAircraftAdded++;
+        
         __instance.NetworkrestrictedWeapons = weaponRestrictions.ToList();
         __instance.NetworkrestrictedAircraft = aircraftRestrictions.ToList();
         
         Plugin.Logger.LogInfo(
             $"Applied mission restrictions to {factionName} for \"{_missionIdentifier}\": " +
             $"{weaponsAddedByPlugin} plugin weapon restriction(s), " +
-            $"{aircraftAddedByPlugin} plugin aircraft restriction(s); " +
+            $"{aircraftAddedByPlugin} plugin aircraft restriction(s), " +
+            $"{linkedAircraftAdded} linked aircraft restriction(s); " +
             $"{weaponRestrictions.Count} total weapon restriction(s), " +
             $"{aircraftRestrictions.Count} total aircraft restriction(s).");
     }

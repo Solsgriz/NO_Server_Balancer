@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using BepInEx.Configuration;
 
 namespace NO_SB.MissionRestrictions;
 
@@ -39,10 +41,15 @@ internal static class AircraftRestrictions
             var restriction = new MissionRestrictionEntry(Plugin.AircraftRestrictionsConfig, aircraftId,
                 $"{displayName} (Vanilla aircraft restriction identifier: {aircraftId})");
             
+            var linkedToAircraft = Plugin.AircraftRestrictionsConfig.Bind(aircraftId, "LinkedToAircraft", string.Empty,
+                "Semicolon separated aircraft jsonKeys. When the original mission restricts any of these aircraft for " +
+                "this faction, also restrict this aircraft.");
+            
             Aircraft.Add(aircraftId, new AircraftEntry
             {
                 RestrictionId = aircraftId,
-                Restriction = restriction
+                Restriction = restriction,
+                LinkedToAircraft = linkedToAircraft
             });
             
             newlyDiscovered++;
@@ -61,8 +68,25 @@ internal static class AircraftRestrictions
                 yield return aircraft.RestrictionId;
     }
     
+    internal static IEnumerable<string> GetAircraftLinkedToMissionRestrictions(
+        IEnumerable<string>? originalMissionRestrictions)
+    {
+        if (originalMissionRestrictions == null)
+            yield break;
+        
+        var missionRestricted = new HashSet<string>(originalMissionRestrictions, StringComparer.Ordinal);
+        if (missionRestricted.Count == 0)
+            yield break;
+        
+        foreach (var aircraft in Aircraft.Values)
+            if (aircraft.LinkedToAircraft.Value.Split([';'], StringSplitOptions.RemoveEmptyEntries)
+                .Any(id => missionRestricted.Contains(id.Trim())))
+                yield return aircraft.RestrictionId;
+    }
+    
     private sealed class AircraftEntry
     {
+        internal ConfigEntry<string> LinkedToAircraft = null!;
         internal MissionRestrictionEntry Restriction = null!;
         internal string RestrictionId = string.Empty;
     }
