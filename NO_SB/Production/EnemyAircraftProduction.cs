@@ -87,7 +87,7 @@ internal static class EnemyAircraftProduction
         _nextFactoryPrune = Time.realtimeSinceStartup + 60f;
     }
     
-    // Factory.SetFactory()
+    // Factory.ChangeProductionType()
     internal static void OnFactoryConfigured(Factory factory, string productionType)
     {
         if (factory == null || !IsServerActive())
@@ -114,7 +114,7 @@ internal static class EnemyAircraftProduction
         }
     }
     
-    // Factory.ProduceUnit()
+    // Factory.Produce(), when it finishes a unit
     internal static void OnProducedUnit(Factory factory)
     {
         if (!_enabled.Value || !MissionManager.IsRunning || !IsServerActive())
@@ -420,14 +420,20 @@ internal static class EnemyAircraftProductionPatches
     [HarmonyPrefix]
     private static void MissionStarting() => EnemyAircraftProduction.Clear();
     
-    [HarmonyPatch(typeof(Factory), nameof(Factory.SetFactory), typeof(SavedBuilding.FactoryOptions))]
+    // Called by SetFactory() when the mission starts, and by mission events that change production later on
+    [HarmonyPatch(typeof(Factory), nameof(Factory.ChangeProductionType))]
     [HarmonyPostfix]
     // ReSharper disable once InconsistentNaming
-    private static void FactoryConfigured(Factory __instance, SavedBuilding.FactoryOptions factoryOptions) =>
-        EnemyAircraftProduction.OnFactoryConfigured(__instance, factoryOptions.productionType);
+    private static void FactoryConfigured(Factory __instance, string productionType) =>
+        EnemyAircraftProduction.OnFactoryConfigured(__instance, productionType);
     
     [HarmonyPatch(typeof(Factory), nameof(Factory.Produce))]
     [HarmonyPostfix]
     // ReSharper disable once InconsistentNaming
-    private static void FactoryProduced(Factory __instance) => EnemyAircraftProduction.OnProducedUnit(__instance);
+    private static void FactoryProduced(Factory __instance)
+    {
+        // Since 0.35 this runs every second for each factory. The count is only back at 0 when a unit was just finished.
+        if (__instance.cumulatedProduction == 0f)
+            EnemyAircraftProduction.OnProducedUnit(__instance);
+    }
 }
