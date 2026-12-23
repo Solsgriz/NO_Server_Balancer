@@ -96,9 +96,23 @@ internal static class HarmonyPatches
     
     private static void ReloadOrRecreateConfig(ConfigFile config)
     {
+        var saveOnConfigSet = config.SaveOnConfigSet;
+        
         if (File.Exists(config.ConfigFilePath))
         {
-            config.Reload();
+            // Otherwise an edited value saves the file halfway through reading it, which drops the settings of mods
+            // that aren't loaded
+            config.SaveOnConfigSet = false;
+            
+            try
+            {
+                config.Reload();
+            }
+            finally
+            {
+                config.SaveOnConfigSet = saveOnConfigSet;
+            }
+            
             return;
         }
         
@@ -106,7 +120,6 @@ internal static class HarmonyPatches
             $"Restriction config \"{Path.GetFileName(config.ConfigFilePath)}\" " +
             "was deleted. Regenerating it with default values.");
         
-        var saveOnConfigSet = config.SaveOnConfigSet;
         config.SaveOnConfigSet = false;
         
         try
